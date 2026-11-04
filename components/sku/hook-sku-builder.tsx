@@ -88,11 +88,14 @@ export function HookSkuBuilder({
     if (!Number.isFinite(rafia)) return null
     if (selectedColors.length === 0) return null
 
+    // Metros por color opcionales: vacíos se omiten; generateHookSku valida "todos o ninguno".
     let metersMap: Record<string, number> | undefined
     if (multiColor) {
       metersMap = {}
       for (const color of selectedColors) {
-        const n = Number(colorMeters[color])
+        const raw = (colorMeters[color] ?? "").trim()
+        if (!raw) continue
+        const n = Number(raw)
         if (!Number.isFinite(n) || n <= 0) return null
         metersMap[color] = n
       }
@@ -123,8 +126,12 @@ export function HookSkuBuilder({
   const result = useMemo((): HookSkuResult | null => {
     if (!input) {
       setGenError(
-        multiColor && selectedColors.some((c) => !colorMeters[c] || Number(colorMeters[c]) <= 0)
-          ? "Indica metros de rafia para cada color seleccionado."
+        multiColor &&
+          selectedColors.some((c) => {
+            const raw = (colorMeters[c] ?? "").trim()
+            return raw !== "" && !(Number(raw) > 0)
+          })
+          ? "Los metros por color deben ser mayores a 0."
           : null,
       )
       return null
@@ -253,8 +260,9 @@ export function HookSkuBuilder({
             {multiColor && (
               <div className="space-y-2 border-t border-border pt-3">
                 <p className="text-xs text-muted-foreground">
-                  Bicolor / multicolor: indica metros de cada color (orden de selección). Ej: white 4 +
-                  blue 4 → <span className="font-mono">w4l4</span>
+                  Bicolor / multicolor (orden de selección). Metros por color opcionales: déjalos
+                  vacíos para <span className="font-mono">wl</span>, o llena todos para{" "}
+                  <span className="font-mono">w4l4</span>.
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {selectedColors.map((color) => {
@@ -271,7 +279,7 @@ export function HookSkuBuilder({
                           step={0.1}
                           value={colorMeters[color] ?? ""}
                           onChange={(e) => setColorMeter(color, e.target.value)}
-                          placeholder="Metros"
+                          placeholder="Metros (opc.)"
                           className="max-w-32"
                         />
                       </div>

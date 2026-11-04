@@ -50,7 +50,7 @@ export type HookSkuInput = {
   colors: string[]
   /**
    * Metros de cada color (clave = nombre del color).
-   * Obligatorio cuando hay 2 o más colores → p.ej. w4l4.
+   * Opcional: con metros → w4l4; sin metros → wl.
    */
   colorMeters?: Record<string, number>
   rafiaMKg: number
@@ -135,7 +135,7 @@ export function resolveTwineColorCode(color: string): string | null {
 
 /**
  * Un color → solo la letra (`l`).
- * Dos o más → letra + metros por color concatenados (`w4l4`), sin `/`.
+ * Dos o más → letras solas (`wg`) o letra + metros por color (`w4l4`), sin `/`.
  */
 export function buildColorCode(
   colors: string[],
@@ -157,16 +157,27 @@ export function buildColorCode(
     return resolved[0].code
   }
 
+  const hasMeters = (color: string) => {
+    const m = colorMeters?.[color]
+    return m != null && Number.isFinite(m) && m > 0
+  }
+  const withMeters = resolved.filter(({ color }) => hasMeters(color))
+
+  // Sin metros en ningún color → solo letras (`wg`).
+  if (withMeters.length === 0) {
+    return resolved.map(({ code }) => code).join("")
+  }
+
+  // Metros en algunos pero no en todos → ambiguo.
+  if (withMeters.length < resolved.length) {
+    const missing = resolved.find(({ color }) => !hasMeters(color))!.color
+    throw new Error(
+      `Indica metros para todos los colores o deja todos vacíos (falta: ${missing}).`,
+    )
+  }
+
   return resolved
-    .map(({ color, code }) => {
-      const meters = colorMeters?.[color]
-      if (meters == null || !Number.isFinite(meters) || meters <= 0) {
-        throw new Error(
-          `Indica metros de rafia para cada color (falta: ${color}).`,
-        )
-      }
-      return `${code}${formatMeterSegment(meters)}`
-    })
+    .map(({ color, code }) => `${code}${formatMeterSegment(colorMeters![color])}`)
     .join("")
 }
 
