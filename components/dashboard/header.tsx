@@ -15,6 +15,7 @@ import { useAuth } from "@/contexts/auth-context"
 import { hasModuleAccess, hasPermission } from "@/lib/permissions"
 import { useAlertsNotifications } from "@/hooks/use-alerts-notifications"
 import { DEMO_USER_EMAIL, useDemoMode } from "@/lib/demo-mode"
+import { LanguageToggle } from "@/components/i18n/language-toggle"
 
 interface HeaderProps {
   breadcrumbs?: { label: string; href?: string }[]
@@ -88,6 +89,7 @@ export function Header({ breadcrumbs, onOpenMobileMenu }: HeaderProps) {
         )}
       </div>
       <div className="flex items-center gap-3">
+        <LanguageToggle />
         {user?.role === "droven" && (
           <Button
             variant="ghost"

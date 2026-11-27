@@ -124,6 +124,11 @@
   }
 }
 
+/* Modo inglés: el cuerpo espera a la primera pasada de traducción (lib/i18n/language.ts). */
+html[data-i18n-pending] body {
+  visibility: hidden;
+}
+
 /* Login page animations */
 @keyframes login-logo-in {
   from {

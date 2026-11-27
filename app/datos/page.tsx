@@ -485,6 +485,8 @@ export default function DatosPage() {
                                 key={col}
                                 className={cn("align-top text-sm", columnWidthClass(col))}
                                 title={isObject ? undefined : cellTitle(value)}
+                                // Valor crudo de la base: el modo inglés no lo traduce (ver lib/i18n).
+                                data-no-i18n={typeof value === "string" ? "" : undefined}
                               >
                                 {isObject ? (
                                   <Button

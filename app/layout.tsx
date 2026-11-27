@@ -6,6 +6,8 @@ import { Toaster } from 'sonner'
 import { AuthProvider } from '@/contexts/auth-context'
 import { AuthGuard } from '@/components/auth/auth-guard'
 import { TRANSLATE_DOM_GUARD_SNIPPET } from '@/lib/translate-dom-guard'
+import { LANGUAGE_HEAD_SNIPPET } from '@/lib/i18n/head-snippet'
+import { LanguageRuntime } from '@/components/i18n/language-runtime'
 import './globals.css'
 
 const _geist = Geist({ subsets: ["latin"] });
@@ -40,13 +42,17 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="es">
+    // suppressHydrationWarning: en modo inglés el snippet de idioma cambia `lang` antes de hidratar.
+    <html lang="es" suppressHydrationWarning>
       <head>
         {/* Antes de hidratar: tolera los nodos que mueve el traductor del navegador
             (si no, "Traducir a inglés" tumba la página). Ver lib/translate-dom-guard.ts */}
         <script dangerouslySetInnerHTML={{ __html: TRANSLATE_DOM_GUARD_SNIPPET }} />
+        {/* Modo inglés de la plataforma (lib/i18n): oculta el cuerpo hasta traducirlo. */}
+        <script dangerouslySetInnerHTML={{ __html: LANGUAGE_HEAD_SNIPPET }} />
       </head>
       <body className={`font-sans antialiased`}>
+        <LanguageRuntime />
         <AuthProvider>
           <AuthGuard>
             {children}

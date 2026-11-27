@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Loader2, Mail, Lock, Eye, EyeOff, AlertCircle } from "lucide-react"
 import { initFirebaseAnalytics } from "@/lib/firebase"
+import { LanguageToggle } from "@/components/i18n/language-toggle"
 
 const COVER_DURATION_MS = 700
 
@@ -80,6 +81,7 @@ export default function LoginPage() {
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-background via-background to-muted/40 p-4">
+      <LanguageToggle className="absolute right-4 top-4 z-20 bg-background/80" />
       {/* Exit overlay: logo + primary expand to cover screen */}
       {isExiting && (
         <div
